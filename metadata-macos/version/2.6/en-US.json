@@ -4,5 +4,5 @@
   "marketingUrl": "https://holder.promptside.studio",
   "promotionalText": "Keep credit cards, IDs, and loyalty cards on your Mac, and find one from the menu bar. Lock Holder with Touch ID or your login password.",
   "supportUrl": "https://holder.promptside.studio/support",
-  "whatsNew": "Fixed brief freezes when expanding a card in the menu bar or going through the welcome screens."
+  "whatsNew": "Holder now opens at a size that fits on first launch. Card names no longer get cut off in the sidebar, and the welcome screens stay inside the window.\n\n• The card view now has a close button, and you can press Escape to close it.\n• Holder no longer asks for a rating while you copy card details."
 }

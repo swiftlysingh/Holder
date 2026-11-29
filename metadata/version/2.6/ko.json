@@ -4,5 +4,5 @@
   "marketingUrl": "https://holder.promptside.studio",
   "promotionalText": "Scan a credit or debit card, check the details, and save it. Lock Holder with Face ID, Touch ID, or your passcode.",
   "supportUrl": "https://holder.promptside.studio/support",
-  "whatsNew": "카드 스캔이 더 정확해졌습니다.\n\n• 만료일의 숫자가 섞여 잘못된 카드 번호가 입력되던 문제를 수정했습니다.\n• 이름이나 만료일이 카드의 정보인지 확실하지 않으면 해당 항목을 비워 둡니다.\n• 스캐너를 닫아도 카드 추가 화면이 닫히지 않아 정보를 직접 입력할 수 있습니다.\n\n카드를 추가하거나 시작 화면을 넘길 때 잠시 멈추던 문제도 수정했습니다."
+  "whatsNew": "이제 Holder가 iPhone Duo를 지원합니다. 접었을 때, 펼쳤을 때, 반쯤 접었을 때 모두 버튼이 화면에 그대로 보이고, 시작 화면이 접히는 부분에 걸쳐 나뉘지 않습니다.\n\n모든 iPhone과 iPad에서:\n\n• 카드 추가 버튼이 카드 목록 하단의 도구 막대로 옮겨졌습니다.\n• Face ID나 Touch ID를 취소하면 Holder가 바로 다시 묻지 않고 잠긴 상태로 유지됩니다. 다음에 Holder를 열 때 다시 확인합니다.\n• 카드 정보를 복사하는 중에는 더 이상 평가를 요청하지 않아 결제를 방해하지 않습니다."
 }

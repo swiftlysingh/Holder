@@ -4,5 +4,5 @@
   "marketingUrl": "https://holder.promptside.studio",
   "promotionalText": "Scan a credit or debit card, check the details, and save it. Lock Holder with Face ID, Touch ID, or your passcode.",
   "supportUrl": "https://holder.promptside.studio/support",
-  "whatsNew": "Escanear cartões ficou mais confiável:\n\n• O Holder não preenche mais um número de cartão errado misturando dígitos da data de validade.\n• Se o Holder não tiver certeza de que um nome ou uma data de validade pertence ao seu cartão, ele deixa o campo vazio.\n• Fechar o scanner não fecha mais o formulário de adicionar cartão, então você pode digitar os dados.\n\nTambém foram corrigidos travamentos breves ao adicionar um cartão ou passar pelas telas de boas-vindas."
+  "whatsNew": "O Holder agora é compatível com o iPhone Duo. Todos os botões continuam visíveis com o aparelho fechado, aberto ou dobrado pela metade, e as telas de boas-vindas não ficam mais cortadas pela dobra.\n\nEm qualquer iPhone e iPad:\n\n• O botão de adicionar cartão agora fica na barra de ferramentas, na parte de baixo da sua lista de cartões.\n• Se você cancelar o Face ID ou o Touch ID, o Holder continua bloqueado em vez de pedir de novo na hora. O pedido volta na próxima vez que você abrir o Holder.\n• O Holder não pede mais uma avaliação enquanto você copia os dados de um cartão, para não atrapalhar seus pagamentos."
 }
