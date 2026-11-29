@@ -32,7 +32,9 @@ export PLAYWRIGHT_BROWSERS_PATH="$PWD/.playwright-browsers"
 ```
 
 Browser setup is only required once. Koubou writes the PNGs and layout reports
-to `output/`.
+to `output/`. Git ignores that folder, so the repo keeps only the inputs:
+captures, templates and configs. Regenerate locally and upload from `output/`.
+For PR evidence, attach the PNGs to the PR instead of committing them.
 
 The localized iPhone sets use the same English Debug captures with localized
 marketing copy. Generate them with `config.fr-FR.yaml` and `config.de-DE.yaml`;

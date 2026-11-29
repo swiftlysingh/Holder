@@ -14,6 +14,8 @@
   status-bar state across a localized set.
 - Make source changes in `captures/`, `templates/`, or `config.yaml`. Never edit
   generated PNGs or layout reports by hand.
+- Never commit `output/`. Git ignores it; regenerate it locally, and attach PNGs
+  to the PR as evidence instead.
 - Regenerate all affected outputs, inspect each PNG visually at full and
   thumbnail size, and confirm its layout report has no annotated overlaps.
 - Update the README when the approved sequence, source states, or deferred work
