@@ -1,4 +1,4 @@
-# Holder 2.3 App Store screenshots
+# Holder App Store screenshots
 
 This directory contains Holder's review-ready screenshot set. It uses
 real Holder captures wrapped in a shared Koubou marketing layout defined by
@@ -37,7 +37,8 @@ captures, templates and configs. Regenerate locally and upload from `output/`.
 For PR evidence, attach the PNGs to the PR instead of committing them.
 
 The localized iPhone sets use the same English Debug captures with localized
-marketing copy. Generate them with `config.fr-FR.yaml` and `config.de-DE.yaml`;
+marketing copy. The first slide shows the full screen so the Add Card button
+in the bottom toolbar stays visible. Generate them with `config.fr-FR.yaml` and `config.de-DE.yaml`;
 their outputs live under `output/fr-FR/` and `output/de-DE/`.
 
 ## Recapture workflow
