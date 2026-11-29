@@ -80,6 +80,50 @@ production or personal vault data.
 Do not use screenshots downloaded from App Store Connect because those already
 include marketing artwork and can create a nested, distorted presentation.
 
+## iPhone Duo set
+
+App Store Connect has two iPhone Duo slots: the outer display (1398 × 2034
+portrait) and the inner display (2853 × 2007 landscape). Apple requires them
+from April 2027 for apps built with the iOS 27.1 SDK or later, and uploading
+them adds the "made for iPhone Duo" badge to the product page.
+
+`iPhone_Duo/` renders both displays from one config per locale, inside
+Koubou 0.21.0's real **iPhone Duo - Star White** device frames:
+
+- **Outer Closed Portrait** goes to
+  `output/iPhone_Duo_-_Star_White_-_Outer_Closed_Portrait/`.
+- **Inner Open Landscape** goes to
+  `output/iPhone_Duo_-_Star_White_-_Inner_Open_Landscape/`. The inner display
+  opens like a book, so this set is landscape.
+
+Each slide uses one template and one piece of copy for both displays. Only the
+capture changes. The sequence and copy match the iPhone set in en-US, fr-FR and
+de-DE, except that iPhone Duo has Touch ID instead of Face ID, so the third
+subtitle says Touch ID. Koubou copies only a template's sibling files when it
+renders, so `duo.css` and the `app-icon.png` link sit next to the templates.
+
+The captures came from an iPhone Duo simulator (iOS 27.1) running the Debug
+build with its sample cards and `--holder-screenshot-scanner-fixture`. All six
+are full screen, because a device frame needs the whole display:
+
+- `duo-outer-*.png` with the phone closed.
+- `duo-inner-*.png` with the phone fully open.
+
+On both displays the scanner sheet sits over the fictional sample vault, as in
+the iPad set.
+
+From this directory:
+
+```sh
+export PLAYWRIGHT_BROWSERS_PATH="$PWD/.playwright-browsers"
+for config in config.yaml config.fr-FR.yaml config.de-DE.yaml; do
+  .venv/bin/kou generate "iPhone_Duo/$config" --output json
+done
+```
+
+Render on a Mac so the templates get SF Pro. As with the iPad set, upload only
+the PNGs, not the `.layout.json` reports.
+
 ## Final checklist
 
 - The first screenshot makes Holder's purpose obvious without its subtitle.

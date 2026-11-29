@@ -1,0 +1,53 @@
+# One config renders both iPhone Duo displays in Koubou's real Star White
+# frames. Each slide shares its template and copy; only the capture changes.
+project:
+  name: "Holder iPhone Duo App Store screenshots"
+  output_dir: "../output"
+  parallel_workers: 3
+  displays:
+    outer:
+      device: "iPhone Duo - Star White - Outer Closed Portrait"
+      output_size: "iPhoneDuo_Outer"
+    inner:
+      device: "iPhone Duo - Star White - Inner Open Landscape"
+      output_size: "iPhoneDuo_Inner_Landscape"
+
+screenshots:
+  01_cards_together:
+    template: "templates/01_cards_together.html"
+    frame: true
+    variables:
+      headline: "Your cards. One private place."
+      subtitle: "Credit, debit, IDs, and more."
+    assets:
+      app_screenshot: "../captures/en-US/duo-outer-home.png"
+    displays:
+      inner:
+        assets:
+          app_screenshot: "../captures/en-US/duo-inner-home.png"
+
+  02_scan_card:
+    template: "templates/02_scan_card.html"
+    frame: true
+    variables:
+      headline: "Scan it. Skip the typing."
+      subtitle: "Prefill the number, name, and expiry."
+    assets:
+      app_screenshot: "../captures/en-US/duo-outer-scanner.png"
+    displays:
+      inner:
+        assets:
+          app_screenshot: "../captures/en-US/duo-inner-scanner-fixture.png"
+
+  03_private_details:
+    template: "templates/03_private_details.html"
+    frame: true
+    variables:
+      headline: "Private by design."
+      subtitle: "Saved to Keychain. Opened with Touch ID."
+    assets:
+      app_screenshot: "../captures/en-US/duo-outer-card-details.png"
+    displays:
+      inner:
+        assets:
+          app_screenshot: "../captures/en-US/duo-inner-card-details.png"
