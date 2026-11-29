@@ -4,5 +4,5 @@
   "marketingUrl": "https://holder.promptside.studio",
   "promotionalText": "Scan a credit or debit card, check the details, and save it. Lock Holder with Face ID, Touch ID, or your passcode.",
   "supportUrl": "https://holder.promptside.studio/support",
-  "whatsNew": "扫描卡片更可靠了：\n\n• 不会再因混入有效期中的数字而填入错误的卡号。\n• 如果无法确定姓名或有效期是否属于你的卡片，相应字段会留空。\n• 关闭扫描后，添加卡片页面不再随之关闭，你可以手动输入信息。\n\n另外修复了添加卡片或浏览欢迎页面时短暂卡顿的问题。"
+  "whatsNew": "Holder 现已支持 iPhone Duo。无论合上、展开还是半折，所有按钮都会留在屏幕上，欢迎页面也不会再被折痕分开。\n\n在所有 iPhone 和 iPad 上：\n\n• 添加卡片的按钮现在位于卡片列表底部的工具栏中。\n• 如果你取消 Face ID 或 Touch ID，Holder 会保持锁定，不会立刻再次询问，而是在你下次打开 Holder 时再验证。\n• 复制卡片信息时，Holder 不再请求评分，结账不再被打断。"
 }

@@ -4,5 +4,5 @@
   "marketingUrl": "https://holder.promptside.studio",
   "promotionalText": "Scan a credit or debit card, check the details, and save it. Lock Holder with Face ID, Touch ID, or your passcode.",
   "supportUrl": "https://holder.promptside.studio/support",
-  "whatsNew": "Scanning a card is more reliable:\n\n• Holder no longer fills in a wrong card number by mixing in digits from the expiry date.\n• If Holder can't tell whether a name or expiry date belongs to your card, it leaves that field empty.\n• Closing the scanner no longer closes Add a Card, so you can type the details yourself.\n\nAlso fixed brief freezes when adding a card or going through the welcome screens."
+  "whatsNew": "Holder now supports iPhone Duo. Every button stays on screen whether it's closed, open, or half folded, and the welcome screens no longer split across the fold.\n\nOn every iPhone and iPad:\n\n• Add Card now sits in the toolbar at the bottom of your card list.\n• If you cancel Face ID or Touch ID, Holder stays locked instead of asking again straight away. You'll see the prompt the next time you open Holder.\n• Holder no longer asks for a rating while you copy card details, so checkout stays clear."
 }
