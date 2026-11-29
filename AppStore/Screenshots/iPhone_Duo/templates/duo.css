@@ -1,0 +1,80 @@
+/* Shared by both iPhone Duo displays. The same slide renders on the portrait
+   outer display and the landscape inner display, so the landscape block sizes
+   type by height instead of width. */
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+body {
+  position: relative;
+  color: #edf8f1;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  background:
+    radial-gradient(circle at 88% 36%, rgba(183, 243, 207, .17), transparent 27%),
+    linear-gradient(165deg, #12493e 0%, #103b32 52%, #121c19 100%);
+}
+.brand {
+  position: absolute;
+  z-index: 5;
+  top: 4.7vh;
+  left: 7vw;
+  display: flex;
+  align-items: center;
+  gap: 2.3vw;
+  color: #a7c0b8;
+  font-size: 3.4vw;
+  font-weight: 700;
+}
+.brand img {
+  width: 7.6vw;
+  height: 7.6vw;
+  border-radius: 1.8vw;
+  box-shadow: 0 1.4vh 4vw rgba(0, 0, 0, .24);
+}
+.copy {
+  position: absolute;
+  z-index: 4;
+  top: 12.4vh;
+  left: 7vw;
+  width: 86vw;
+}
+h1 {
+  margin: 0;
+  font-size: 9.6vw;
+  line-height: .96;
+  letter-spacing: -.055em;
+  font-weight: 790;
+}
+p {
+  margin: 2.2vh 0 0;
+  color: #a7c0b8;
+  font-size: 4.2vw;
+  line-height: 1.22;
+}
+
+/* The framed capture runs off the bottom edge, so the container stops at the
+   canvas edge and clips it. */
+.device {
+  position: absolute;
+  z-index: 3;
+  top: 33vh;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+}
+.device img {
+  display: block;
+  width: 84%;
+  height: auto;
+  margin: 0 auto;
+  filter: drop-shadow(0 3vh 5vw rgba(0, 0, 0, .42));
+}
+
+@media (orientation: landscape) {
+  .brand { top: 5.5vh; left: 5vw; gap: 2.4vh; font-size: 2.9vh; }
+  .brand img { width: 5.6vh; height: 5.6vh; border-radius: 1.3vh; }
+  .copy { top: 13vh; left: 5vw; width: 90vw; }
+  h1 { font-size: 7.4vh; }
+  p { margin-top: 2.6vh; font-size: 3vh; }
+  .device { top: 30vh; }
+  .device img { width: 82%; filter: drop-shadow(0 3vh 5vh rgba(0, 0, 0, .42)); }
+}
