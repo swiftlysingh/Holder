@@ -1,10 +1,3 @@
-//
-//  HomeViewModel.swift
-//  cards
-//
-//  Created by Pushpinder Pal Singh on 28/01/24.
-//
-
 import SwiftUI
 
 @MainActor
@@ -45,17 +38,14 @@ final class HomeViewModel: ObservableObject {
 		deepLinkTask = Task { @MainActor [weak self] in
 			guard let self else { return }
 
-			// Ensure cards are loaded before trying to find the card
 			if cardDataStore.cardsByType.values.allSatisfy({ $0.isEmpty }) {
 				await cardDataStore.loadCards()
 			}
 
-			// Retry finding the card with exponential backoff instead of fixed delay
 			await findAndSelectCard(by: cardID, onOpenedFromWidget: onOpenedFromWidget)
 		}
 	}
 
-	/// Attempts to find and select a card with retries
 	@MainActor
 	private func findAndSelectCard(
 		by cardID: UUID,
@@ -65,7 +55,7 @@ final class HomeViewModel: ObservableObject {
 		guard !Task.isCancelled else { return }
 
 		let maxAttempts = 5
-		let baseDelay: UInt64 = 50_000_000 // 50ms
+		let baseDelay: UInt64 = 50_000_000
 
 		if let card = cardDataStore.findCard(by: cardID) {
 			selectCard(card)
@@ -73,9 +63,8 @@ final class HomeViewModel: ObservableObject {
 			return
 		}
 
-		// Retry with exponential backoff if card not found
 		if attempt < maxAttempts {
-			let delay = baseDelay * UInt64(1 << attempt) // 50ms, 100ms, 200ms, 400ms, 800ms
+			let delay = baseDelay * UInt64(1 << attempt)
 			do {
 				try await Task.sleep(nanoseconds: delay)
 			} catch {

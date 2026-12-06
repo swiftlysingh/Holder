@@ -16,3 +16,13 @@
 - Do not duplicate lifecycle, paywall, or purchase events owned by SinghDevKit.
 - Provider keys live in Info.plist.
 - Run `$integrate-singhdevkit` after adding or renaming significant screens, Settings controls, onboarding, entitlements, paywalls, or purchase flows.
+
+## Repo rules
+
+`Scripts/check-rules.sh` runs every `Scripts/rules/*.sh` locally and in CI (`.github/workflows/rules.yml`). It needs only bash and grep.
+
+| Rule | Enforced by |
+| --- | --- |
+| No Xcode file banners or `// MARK:` lines (new files get no banner from `cards.xcodeproj/xcshareddata/IDETemplateMacros.plist`) | `Scripts/rules/no-comment-noise.sh` |
+| Comments say why, never what the next line does | Judgment call, not enforced |
+| Widget data is written only by `CardDataStore.syncCardsToWidget()`; `SharedDataManager` only reads | Removed the second writer, so there is nothing to copy |
