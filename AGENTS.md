@@ -16,3 +16,11 @@
 - Do not duplicate lifecycle, paywall, or purchase events owned by SinghDevKit.
 - Provider keys live in Info.plist.
 - Run `$integrate-singhdevkit` after adding or renaming significant screens, Settings controls, onboarding, entitlements, paywalls, or purchase flows.
+
+## Repo rules
+
+`Scripts/check-rules.sh` runs every `Scripts/rules/*.sh` locally and in CI (`.github/workflows/rules.yml`). It needs only bash and grep.
+
+| Rule | Enforced by |
+| --- | --- |
+| Do not animate Text or decode card photos on the main thread (Sentry hangs HOLDER-IOS-F, -G, -J) | `Scripts/rules/hang-safe.sh`; existing animation calls are capped in `Scripts/rules/hang-safe.baseline` |
