@@ -6,8 +6,8 @@ cd "$(dirname "$0")/../.."
 baseline=Scripts/rules/hang-safe.baseline
 status=0
 
-ANIMATION='withAnimation[[:space:]]*[({]|\.animation\(|\.transition\(|\.matchedGeometryEffect\(|\.contentTransition\('
-IMAGE_DECODE='\b(UIImage|NSImage)\((data|contentsOf|contentsOfFile):|NSImage\(byReferencing'
+ANIMATION='withAnimation[[:space:]]*[({]|\b(animation|transition|matchedGeometryEffect|contentTransition)\('
+IMAGE_DECODE='\b(UIImage|NSImage|PlatformImage)\((data|contentsOf|contentsOfFile):|NSImage\(byReferencing'
 
 swift_hits() {
   grep -rnE --include='*.swift' "$1" cards Widgets 2>/dev/null \
