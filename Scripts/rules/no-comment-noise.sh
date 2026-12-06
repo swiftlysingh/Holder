@@ -6,8 +6,11 @@ status=0
 files=$(find cards Widgets cardsTests -name '*.swift' 2>/dev/null | sort)
 
 banners=$(
+  # A dated Xcode header may still name the file it was created for.
+  dated_banner=$'^//\n//  [^\n]+\\.swift\n//  [^\n]+\n//\n//  Created by .+ on .+\\.$'
   for f in $files; do
-    if head -8 "$f" | grep -qE '^//[[:space:]]+(Created by |[A-Za-z0-9_+ -]+\.swift[[:space:]]*$)'; then
+    header=$(head -n 5 "$f")
+    if [[ $header == $'//\n//  '"${f##*/}"$'\n//  '* || $header =~ $dated_banner ]]; then
       echo "$f:1: Xcode file banner"
     fi
   done
