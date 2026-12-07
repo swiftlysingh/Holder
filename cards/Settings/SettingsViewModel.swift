@@ -1,10 +1,3 @@
-//
-//  SettingsViewModel.swift
-//  cards
-//
-//  Created by Pushpinder Pal Singh on 30/01/24.
-//
-
 import SinghDevKit
 import SwiftUI
 

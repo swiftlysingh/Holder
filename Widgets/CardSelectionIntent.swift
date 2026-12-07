@@ -1,14 +1,5 @@
-//
-//  CardSelectionIntent.swift
-//  HolderWidgets
-//
-//  App Intents for widget card selection configuration
-//
-
 import AppIntents
 import WidgetKit
-
-// MARK: - Card Entity
 
 struct CardEntity: AppEntity, Sendable {
     let id: UUID
@@ -35,8 +26,6 @@ struct CardEntity: AppEntity, Sendable {
     }
 }
 
-// MARK: - Card Query
-
 struct CardQuery: EntityQuery {
     func entities(for identifiers: [UUID]) async throws -> [CardEntity] {
         let cards = SharedDataManager.shared.loadAvailableCards()
@@ -56,8 +45,6 @@ struct CardQuery: EntityQuery {
     }
 }
 
-// MARK: - Single Card Selection Intent
-
 struct SelectCardIntent: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Select Card"
     static let description = IntentDescription("Choose which card to display")
@@ -73,8 +60,6 @@ struct SelectCardIntent: WidgetConfigurationIntent {
 }
 
 #if os(iOS)
-// MARK: - Control Center Card Selection Intent (iOS 18+)
-
 @available(iOS 18.0, *)
 struct ControlCenterCardIntent: ControlConfigurationIntent {
     static let title: LocalizedStringResource = "Select Card"
@@ -90,8 +75,6 @@ struct ControlCenterCardIntent: ControlConfigurationIntent {
     }
 }
 #endif
-
-// MARK: - Multiple Cards Selection Intent
 
 struct SelectMultipleCardsIntent: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Select Cards"

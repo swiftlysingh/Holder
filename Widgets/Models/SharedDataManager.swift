@@ -13,15 +13,6 @@ nonisolated final class SharedDataManager: Sendable {
 
     private init() {}
 
-    /// Saves available cards to shared storage for widget access
-    /// - Note: This method uses JSONEncoder which is incompatible with how the main app
-    ///   writes data (using JSONSerialization). Use CardDataStore.syncCardsToWidget() instead.
-    @available(*, deprecated, message: "Use CardDataStore.syncCardsToWidget() instead")
-    func saveAvailableCards(_ cards: [WidgetCardData]) {
-        guard let data = try? JSONEncoder().encode(cards) else { return }
-        sharedDefaults?.set(data, forKey: availableCardsKey)
-    }
-
     func loadAvailableCards() -> [WidgetCardData] {
         guard let data = sharedDefaults?.data(forKey: availableCardsKey),
               let jsonArray = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {

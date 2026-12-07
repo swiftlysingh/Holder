@@ -28,10 +28,8 @@ nonisolated struct CardData : Identifiable, Codable, Hashable, Sendable {
 	) {
 		self.id = id
 		
-		// Format card number based on number length
 		let cleanNumber = number.replacingOccurrences(of: " ", with: "")
 		if cleanNumber.count == 15 {
-			// Format as XXXX XXXXXX XXXXX for 15-digit cards (like Amex)
 			let chunks = [
 			cleanNumber.prefix(4),
 			cleanNumber.dropFirst(4).prefix(6),
