@@ -1,0 +1,3 @@
+# file<space>count of animation calls that already existed when the rule landed. Raising a number needs the owner.
+cards/Onboarding/HolderOnboarding.swift 2
+cards/Platform/AuthenticationSession.swift 1
