@@ -26,3 +26,4 @@
 | No Xcode file banners or `// MARK:` lines (new files get no banner from `cards.xcodeproj/xcshareddata/IDETemplateMacros.plist`) | `Scripts/rules/no-comment-noise.sh` |
 | Comments say why, never what the next line does | Judgment call, not enforced |
 | Widget data is written only by `CardDataStore.syncCardsToWidget()`; `SharedDataManager` only reads | Removed the second writer, so there is nothing to copy |
+| Do not animate Text or decode card photos on the main thread (Sentry hangs HOLDER-IOS-F, -G, -J) | `Scripts/rules/hang-safe.sh`; existing animation calls are capped in `Scripts/rules/hang-safe.baseline` |
