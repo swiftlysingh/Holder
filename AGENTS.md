@@ -5,6 +5,7 @@
 - Unit tests (runs `cardsTests` and skips parallel simulator clones and UI tests by default): `Scripts/agent-build.sh test` (or `--only-testing cardsTests/<TestClass>` for targeted runs)
 - When iterating on tests without source changes, use `Scripts/agent-build.sh build-for-testing` followed by `Scripts/agent-build.sh test-without-building`.
 - Keep all local agent build and test checks on the iOS Simulator SDK so they share one compilation cache; do not mix `generic/platform=iOS` unless verifying device signing/archiving.
+- Builds automatically take turns through the shared Xcode queue across `Holder`, `RetroBudget`, and `daak` (pass `--no-queue` or set `AGENT_XCODE_MAX_CONCURRENT` to override).
 - Pass `--timing` for `-showBuildTimingSummary` or `--jobs 4` when running multiple agents in parallel.
 
 ## SinghDevKit
