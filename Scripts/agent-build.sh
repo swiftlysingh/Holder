@@ -14,6 +14,13 @@ JOBS="${HOLDER_XCODE_JOBS:-6}"
 DERIVED_DATA="${HOLDER_DERIVED_DATA_PATH:-${REPO_ROOT}/.build/DerivedData}"
 CACHE_ROOT="${HOLDER_XCODE_CACHE_ROOT:-}"
 CAS_LIMIT_SIZE="${HOLDER_CAS_LIMIT_SIZE:-20G}"
+QUEUE_DIR="${AGENT_XCODE_QUEUE_DIR:-}"
+QUEUE_MAX_CONCURRENT="${AGENT_XCODE_MAX_CONCURRENT:-1}"
+QUEUE_TIMEOUT="${AGENT_XCODE_QUEUE_TIMEOUT:-1800}"
+USE_QUEUE=1
+if [[ "${AGENT_XCODE_NO_QUEUE:-0}" == "1" ]]; then
+  USE_QUEUE=0
+fi
 ENABLE_CACHE=1
 SHOW_TIMING=0
 CACHE_REMARKS=0
@@ -49,6 +56,10 @@ Options:
   --derived-data <path>        Worktree-local DerivedData path (default: <repo>/.build/DerivedData)
   --cache-root <path>          Shared CAS + SourcePackages root
   --no-cache                   Disable Xcode compilation caching (CAS)
+  --queue-dir <path>           Shared cross-repo Xcode build queue directory
+  --max-concurrent <n>         Max concurrent builds in the shared queue (default: 1)
+  --queue-timeout <sec>        Seconds to wait for a queue slot; 0 disables timeout (default: 1800)
+  --no-queue                   Bypass the shared cross-repo Xcode build queue
   --timing                     Pass -showBuildTimingSummary
   --cache-remarks              Emit COMPILATION_CACHE_ENABLE_DIAGNOSTIC_REMARKS=YES
   --quiet                      Pass -quiet to xcodebuild
@@ -62,6 +73,10 @@ Environment overrides:
   HOLDER_XCODE_JOBS
   HOLDER_CAS_LIMIT_SIZE
   HOLDER_SIMULATOR_DESTINATION
+  AGENT_XCODE_QUEUE_DIR
+  AGENT_XCODE_MAX_CONCURRENT
+  AGENT_XCODE_QUEUE_TIMEOUT
+  AGENT_XCODE_NO_QUEUE
 EOF
 }
 
@@ -138,6 +153,25 @@ while [[ $# -gt 0 ]]; do
       ENABLE_CACHE=0
       shift
       ;;
+    --queue-dir)
+      require_value "$@"
+      QUEUE_DIR="$2"
+      shift 2
+      ;;
+    --max-concurrent)
+      require_value "$@"
+      QUEUE_MAX_CONCURRENT="$2"
+      shift 2
+      ;;
+    --queue-timeout)
+      require_value "$@"
+      QUEUE_TIMEOUT="$2"
+      shift 2
+      ;;
+    --no-queue)
+      USE_QUEUE=0
+      shift
+      ;;
     --timing)
       SHOW_TIMING=1
       shift
@@ -181,6 +215,25 @@ if [[ -z "${CACHE_ROOT}" ]]; then
     CACHE_ROOT="/Volumes/Atlas/Developer/XcodeCache"
   else
     CACHE_ROOT="${HOME}/Library/Caches/XcodeCache"
+  fi
+fi
+
+if [[ "${USE_QUEUE}" -eq 1 ]]; then
+  if [[ ! "${QUEUE_MAX_CONCURRENT}" =~ ^[1-9][0-9]*$ ]]; then
+    echo "Error: --max-concurrent must be a positive integer (got '${QUEUE_MAX_CONCURRENT}')." >&2
+    exit 2
+  fi
+  if [[ ! "${QUEUE_TIMEOUT}" =~ ^[0-9]+$ ]]; then
+    echo "Error: --queue-timeout must be a non-negative integer (got '${QUEUE_TIMEOUT}')." >&2
+    exit 2
+  fi
+fi
+
+if [[ -z "${QUEUE_DIR}" ]]; then
+  if [[ -d "/Volumes/Atlas/Developer" && -w "/Volumes/Atlas/Developer" ]]; then
+    QUEUE_DIR="/Volumes/Atlas/Developer/XcodeCache/.xcode-build-queue"
+  else
+    QUEUE_DIR="${HOME}/Library/Caches/XcodeCache/.xcode-build-queue"
   fi
 fi
 
@@ -456,4 +509,280 @@ fi
 
 cmd+=("${ACTION}")
 
-exec "${cmd[@]}"
+run_with_build_queue() {
+  if [[ "${USE_QUEUE}" -eq 0 ]]; then
+    exec "${cmd[@]}"
+  fi
+  if ! command -v python3 >/dev/null 2>&1; then
+    echo "[xcode-queue] Warning: python3 not found; running xcodebuild without queue." >&2
+    exec "${cmd[@]}"
+  fi
+
+  mkdir -p "${QUEUE_DIR}"
+  exec python3 - "${QUEUE_DIR}" "${QUEUE_MAX_CONCURRENT}" "${QUEUE_TIMEOUT}" "Holder:${SCHEME}:${ACTION}" "${cmd[@]}" <<'PY'
+import fcntl
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+
+queue_dir = sys.argv[1]
+max_concurrent = int(sys.argv[2])
+timeout_sec = int(sys.argv[3])
+label = sys.argv[4]
+cmd = sys.argv[5:]
+
+waiters_dir = os.path.join(queue_dir, "waiters")
+os.makedirs(waiters_dir, exist_ok=True)
+queue_lock_path = os.path.join(queue_dir, "queue.lock")
+
+ticket_path = None
+ticket_fd = None
+slot_fd = None
+slot_meta_path = None
+proc = None
+stop_sig = None
+
+
+def lock_queue():
+    fd = os.open(queue_lock_path, os.O_CREAT | os.O_RDWR, 0o666)
+    fcntl.flock(fd, fcntl.LOCK_EX)
+    return fd
+
+
+def unlock_queue(fd):
+    try:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+    finally:
+        os.close(fd)
+
+
+def cleanup_ticket():
+    global ticket_path, ticket_fd
+    if ticket_path is None:
+        return
+    try:
+        qfd = lock_queue()
+        try:
+            try:
+                os.unlink(ticket_path)
+            except FileNotFoundError:
+                pass
+        finally:
+            unlock_queue(qfd)
+    except OSError:
+        pass
+    if ticket_fd is not None:
+        try:
+            os.close(ticket_fd)
+        except OSError:
+            pass
+    ticket_path = None
+    ticket_fd = None
+
+
+def cleanup_slot():
+    global slot_fd, slot_meta_path
+    if slot_meta_path is not None:
+        try:
+            os.unlink(slot_meta_path)
+        except FileNotFoundError:
+            pass
+        slot_meta_path = None
+    if slot_fd is not None:
+        try:
+            fcntl.flock(slot_fd, fcntl.LOCK_UN)
+            os.close(slot_fd)
+        except OSError:
+            pass
+        slot_fd = None
+
+
+def prune_and_list_waiters(my_name):
+    live = []
+    try:
+        names = sorted(n for n in os.listdir(waiters_dir) if n.endswith(".wait"))
+    except FileNotFoundError:
+        return live
+    for name in names:
+        if name == my_name:
+            live.append(name)
+            continue
+        path = os.path.join(waiters_dir, name)
+        try:
+            fd = os.open(path, os.O_RDWR)
+        except FileNotFoundError:
+            continue
+        except OSError:
+            continue
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            os.close(fd)
+            live.append(name)
+        else:
+            try:
+                os.unlink(path)
+            except FileNotFoundError:
+                pass
+            try:
+                fcntl.flock(fd, fcntl.LOCK_UN)
+            finally:
+                os.close(fd)
+    return live
+
+
+def try_claim_slot():
+    for idx in range(1, max_concurrent + 1):
+        path = os.path.join(queue_dir, f"slot-{idx}.lock")
+        fd = os.open(path, os.O_CREAT | os.O_RDWR, 0o666)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return idx, fd
+        except BlockingIOError:
+            os.close(fd)
+    return None, None
+
+
+def active_holders():
+    holders = []
+    now_ts = int(time.time())
+    for idx in range(1, max_concurrent + 1):
+        lock_path = os.path.join(queue_dir, f"slot-{idx}.lock")
+        if not os.path.exists(lock_path):
+            continue
+        try:
+            fd = os.open(lock_path, os.O_RDWR)
+        except OSError:
+            continue
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            os.close(fd)
+            meta_path = os.path.join(queue_dir, f"slot-{idx}.meta")
+            desc = f"slot {idx}"
+            try:
+                with open(meta_path, "r", encoding="utf-8") as mf:
+                    meta = json.load(mf)
+                age = max(0, now_ts - int(meta.get("started_at", now_ts)))
+                desc = f"slot {idx}: {meta.get('label', 'xcodebuild')} pid {meta.get('pid', '?')}, {age}s"
+            except Exception:
+                pass
+            holders.append(desc)
+        else:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_UN)
+            finally:
+                os.close(fd)
+    return holders
+
+
+def handle_signal(signum, _frame):
+    global stop_sig
+    stop_sig = signum
+    if proc is not None and proc.poll() is None:
+        try:
+            proc.send_signal(signum)
+        except OSError:
+            pass
+
+
+signal.signal(signal.SIGINT, handle_signal)
+signal.signal(signal.SIGTERM, handle_signal)
+signal.signal(signal.SIGHUP, handle_signal)
+
+start_wait = time.monotonic()
+last_log = 0.0
+waited = False
+slot_idx = None
+
+try:
+    while True:
+        if stop_sig is not None:
+            cleanup_ticket()
+            sys.exit(128 + stop_sig)
+
+        qfd = lock_queue()
+        try:
+            my_name = os.path.basename(ticket_path) if ticket_path else None
+            live = prune_and_list_waiters(my_name)
+            can_claim = (not live) if my_name is None else (live[0] == my_name)
+            if can_claim:
+                slot_idx, slot_fd = try_claim_slot()
+                if slot_fd is not None:
+                    slot_meta_path = os.path.join(queue_dir, f"slot-{slot_idx}.meta")
+                    meta = {
+                        "pid": os.getpid(),
+                        "label": label,
+                        "started_at": int(time.time()),
+                    }
+                    tmp_meta = f"{slot_meta_path}.{os.getpid()}.tmp"
+                    with open(tmp_meta, "w", encoding="utf-8") as mf:
+                        json.dump(meta, mf)
+                    os.replace(tmp_meta, slot_meta_path)
+                    if ticket_path is not None:
+                        try:
+                            os.unlink(ticket_path)
+                        except FileNotFoundError:
+                            pass
+                        os.close(ticket_fd)
+                        ticket_path = None
+                        ticket_fd = None
+                    break
+
+            if ticket_path is None:
+                waited = True
+                ticket_name = f"{time.time_ns():020d}-{os.getpid():08d}.wait"
+                ticket_path = os.path.join(waiters_dir, ticket_name)
+                ticket_fd = os.open(ticket_path, os.O_CREAT | os.O_RDWR, 0o666)
+                fcntl.flock(ticket_fd, fcntl.LOCK_EX)
+                os.write(ticket_fd, f"{os.getpid()} {label}\n".encode("utf-8"))
+                live.append(ticket_name)
+                live.sort()
+                my_name = ticket_name
+
+            pos = live.index(my_name) + 1
+            holders = active_holders()
+        finally:
+            unlock_queue(qfd)
+
+        elapsed = time.monotonic() - start_wait
+        if timeout_sec > 0 and elapsed >= timeout_sec:
+            cleanup_ticket()
+            detail = "; ".join(holders) if holders else "active build"
+            sys.stderr.write(
+                f"[xcode-queue] Timed out after {int(elapsed)}s waiting for build slot ({detail}).\n"
+            )
+            sys.exit(124)
+
+        now = time.monotonic()
+        if last_log == 0.0 or (now - last_log) >= 15.0:
+            detail = "; ".join(holders) if holders else "active build"
+            sys.stderr.write(
+                f"[xcode-queue] Waiting for build slot (position {pos}, waited {int(elapsed)}s; {detail})...\n"
+            )
+            sys.stderr.flush()
+            last_log = now
+
+        time.sleep(0.5)
+
+    if waited:
+        sys.stderr.write(
+            f"[xcode-queue] Acquired slot {slot_idx} after {int(time.monotonic() - start_wait)}s ({label}).\n"
+        )
+        sys.stderr.flush()
+
+    proc = subprocess.Popen(cmd, close_fds=True)
+    rc = proc.wait()
+    if rc < 0:
+        sys.exit(128 + (-rc))
+    sys.exit(rc)
+finally:
+    cleanup_ticket()
+    cleanup_slot()
+PY
+}
+
+run_with_build_queue
